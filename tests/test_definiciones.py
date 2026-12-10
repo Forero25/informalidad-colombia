@@ -62,3 +62,31 @@ def test_resultados_reproducen_las_cifras_del_dane():
     for clave, v in r["validacion"].items():
         tolerancia = 0.05 if "miles" not in clave else 0.5
         assert abs(round(v["propio"], 2 if "q4" in clave and "oficial" not in clave else 1) - v["dane"]) <= tolerancia, clave
+
+
+def test_tamano_regla_de_cinco_personas_y_sus_exclusiones():
+    from definiciones import tamano
+    d = filas({"P6430": 1, "P3069": 3},                           # asalariado en empresa de 4 a 5 personas: informal
+              {"P6430": 1, "P3069": 4},                           # 6 a 10 personas: formal
+              {"P6430": 2, "P3069": 1},                           # empleado del gobierno: nunca informal por tamaño
+              {"P6430": 4, "P3069": 1, "RAMA2D_R4": "84"},        # trabaja en administración pública
+              {"P6430": 4, "P3069": 1, "OFICIO_C8": "2611"},      # cuenta propia profesional (grupo 2)
+              {"P6430": 4, "P3069": 1, "OFICIO_C8": "3313"},      # cuenta propia técnico (grupo 3)
+              {"P6430": 1, "P3069": 1, "OFICIO_C8": "2611"},      # asalariado profesional en microempresa: sí cuenta
+              {"P6430": 4, "P3069": 1, "OFICIO_C8": "5221"})      # cuenta propia vendedor
+    assert list(tamano(d)) == [True, False, False, False, False, False, True, True]
+
+
+def test_pension_y_salud_casos_limite():
+    from definiciones import pension, salud
+    d = filas({"P6920": 1}, {"P6920": 3}, {"P6920": 2},           # cotiza, pensionado, no cotiza
+              {"P6100": 1, "P6110": 5}, {"P6100": 3, "P6110": 1}, {"P6100": 2, "P6110": 4})
+    assert list(pension(d))[:3] == [False, False, True]
+    # Contributivo como beneficiario (P6110 = 5) o subsidiado (P6100 = 3) cuenta como informal en salud.
+    assert list(salud(d))[3:] == [True, True, False]
+
+
+def test_gobierno_por_rama_de_actividad():
+    from definiciones import gobierno
+    d = filas({"RAMA2D_R4": "84"}, {"RAMA2D_R4": 99}, {"RAMA2D_R4": "85"}, {"RAMA2D_R4": "8"})
+    assert list(gobierno(d)) == [True, True, False, False]
