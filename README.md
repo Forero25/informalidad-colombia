@@ -2,7 +2,7 @@
 
 ¿Cuántos trabajadores informales hay en Colombia? La respuesta cambia según la definición. Este repositorio calcula la informalidad laboral de 2025 con cinco definiciones sobre los mismos microdatos de la Gran Encuesta Integrada de Hogares (GEIH) del DANE, y mide a cuántas personas cambia de categoría esa elección.
 
-Artículo: [nicolasforero.pages.dev/escritos/informalidad](https://nicolasforero.pages.dev/escritos/informalidad/)
+Artículo: [en español](https://nicolasforero.pages.dev/escritos/informalidad/) y [en inglés](https://nicolasforero.pages.dev/en/writing/informality/)
 
 ## Validación primero
 
