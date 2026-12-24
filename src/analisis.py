@@ -24,6 +24,16 @@ DANE = {"oficial_anual": 55.7, "oficial_13c": 42.2, "oficial_rural": 83.5, "ofic
         "ocupados_q4_miles": 24397.3}
 
 
+def guardar(out: dict, ruta: str) -> None:
+    """Escribe el JSON en UTF-8 (lleva tildes: no depende de la codificación del sistema) y de forma atómica:
+    primero un archivo temporal y luego se renombra, para no dejar un JSON a medias si el proceso se corta."""
+    os.makedirs(os.path.dirname(ruta) or ".", exist_ok=True)
+    tmp = ruta + ".parcial"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, ruta)
+
+
 def main():
     d = pd.read_pickle("data/ocupados_2025.pkl")
     D = todas(d)
@@ -73,8 +83,7 @@ def main():
                        "inf_oficial_que_cotizan_pct_cuenta_propia": float(100 * w[x & (d.P6430 == 4)].sum() / w[x].sum())}
     # celdas pequeñas: se marcan para no publicar tasas con pocos registros
     out["registros_por_dpto"] = {str(v): int((d.DPTO == v).sum()) for v in sorted(d.DPTO.unique())}
-    os.makedirs("resultados", exist_ok=True)
-    json.dump(out, open("resultados/informalidad_2025.json", "w"), ensure_ascii=False, indent=1)
+    guardar(out, "resultados/informalidad_2025.json")
     for k2, v in out["validacion"].items():
         print(f"{k2:20s} propio {v['propio']:9.2f}  DANE {v['dane']:9.2f}")
 

@@ -9,7 +9,8 @@ import json, os
 import pytest
 
 RUTA = os.path.join(os.path.dirname(__file__), "..", "resultados", "informalidad_2025.json")
-R = json.load(open(RUTA, encoding="utf-8"))
+with open(RUTA, encoding="utf-8") as _f:
+    R = json.load(_f)
 DEFS = ["oficial", "pension", "salud", "tamano", "sector"]
 CORTES = ["sexo", "edad", "dominio", "rama", "posicion", "dpto"]
 

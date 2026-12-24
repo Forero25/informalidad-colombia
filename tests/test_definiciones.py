@@ -58,7 +58,8 @@ def test_definiciones_alternativas():
 
 
 def test_resultados_reproducen_las_cifras_del_dane():
-    r = json.load(open(os.path.join(os.path.dirname(__file__), "..", "resultados", "informalidad_2025.json")))
+    with open(os.path.join(os.path.dirname(__file__), "..", "resultados", "informalidad_2025.json"), encoding="utf-8") as f:
+        r = json.load(f)
     for clave, v in r["validacion"].items():
         tolerancia = 0.05 if "miles" not in clave else 0.5
         assert abs(round(v["propio"], 2 if "q4" in clave and "oficial" not in clave else 1) - v["dane"]) <= tolerancia, clave
@@ -90,3 +91,17 @@ def test_gobierno_por_rama_de_actividad():
     from definiciones import gobierno
     d = filas({"RAMA2D_R4": "84"}, {"RAMA2D_R4": 99}, {"RAMA2D_R4": "85"}, {"RAMA2D_R4": "8"})
     assert list(gobierno(d)) == [True, True, False, False]
+
+
+def test_guardar_escribe_utf8_atomico_y_con_el_mismo_formato(tmp_path):
+    from analisis import guardar
+    publicado = os.path.join(os.path.dirname(__file__), "..", "resultados", "informalidad_2025.json")
+    with open(publicado, encoding="utf-8") as f:
+        r = json.load(f)
+    ruta = tmp_path / "sub" / "r.json"
+    guardar(r, str(ruta))
+    assert not (tmp_path / "sub" / "r.json.parcial").exists()
+    texto = ruta.read_bytes().decode("utf-8")      # falla si quedó en otra codificación
+    assert "Construcción" in texto                  # las tildes se guardan tal cual, no como \u00f3
+    with open(publicado, "rb") as f:
+        assert ruta.read_bytes() == f.read()        # mismo formato que el archivo publicado
